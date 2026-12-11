@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090711">
+<title>My Money Tracker</title>
+<style>
+:root{color-scheme:dark;--bg:#090711;--panel:#151020;--panel2:#1d1630;--purple:#a855f7;--pink:#d946ef;--text:#f7f2ff;--muted:#aa9dbb;--line:#342647;--green:#55e6a5;--red:#ff718b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 80% -10%,#3a205d 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:20px 13px 42px}
+.wrap{max-width:900px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px}.brand{font-weight:850;letter-spacing:.4px}.brand span{color:#c084fc}.tag{font-size:11px;color:#e9d5ff;border:1px solid #68418c;padding:5px 9px;border-radius:99px}
+.hero,.card{background:linear-gradient(145deg,#1b1429,#100d19);border:1px solid var(--line);border-radius:19px;padding:19px;box-shadow:0 12px 35px #0004}.hero{margin-bottom:13px}.eyebrow{color:#c4a4e8;font-size:11px;text-transform:uppercase;letter-spacing:1.4px}.goal-title{font-size:18px;font-weight:750;margin-top:3px}.balance{font-size:clamp(31px,8vw,44px);font-weight:850;letter-spacing:-1.5px;margin:4px 0}.muted{color:var(--muted)}.progress-head{display:flex;justify-content:space-between;gap:10px;font-size:12px;margin:17px 0 8px}.bar{height:11px;border-radius:20px;background:#30243d;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--purple),var(--pink));border-radius:20px;transition:width .25s}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:13px 0}.stat{background:#171223;border:1px solid var(--line);padding:13px;border-radius:14px;min-width:0}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;margin-top:5px;font-size:clamp(14px,3.5vw,19px);overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.card h2{font-size:16px;margin:0 0 13px}.field{margin:10px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}input,select{width:100%;background:#0c0913;border:1px solid #403052;color:var(--text);border-radius:10px;padding:11px 12px;font:inherit;outline:none}input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a855f722}
+.btn{border:0;border-radius:10px;padding:11px 14px;font:700 13px system-ui;cursor:pointer}.primary{width:100%;color:white;background:linear-gradient(100deg,#8b3de0,#c026d3);margin-top:5px}.secondary{background:#261a38;color:#e9d5ff;border:1px solid #50366b}.danger{background:#351522;color:#ffb4c1;border:1px solid #713044}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}.history{margin-top:13px}.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item-title{font-weight:650;overflow-wrap:anywhere}.item-sub{font-size:11px;color:var(--muted)}.amount{font-weight:750;white-space:nowrap}.plus{color:var(--green)}.minus{color:var(--red)}.empty{text-align:center;color:var(--muted);padding:22px 5px}.foot{text-align:center;color:#81758f;font-size:11px;margin-top:17px}.hidden{display:none!important}
+@media(max-width:620px){body{padding:14px 10px 28px}.grid{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.hero,.card{padding:15px}.top{margin-bottom:14px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div class="brand">✦ <span>MY</span> MONEY TRACKER</div><div class="tag">PERSONAL FINANCE</div></header>
+<section class="hero">
+ <div class="eyebrow">Goal saat ini</div><div class="goal-title" id="goalTitle">Laptop</div>
+ <div class="balance" id="balance">Rp0</div><div class="muted" id="remaining">Ayo mulai catat uangmu!</div>
+ <div class="progress-head"><span>Progress goal</span><b id="percent">0%</b></div><div class="bar"><div class="fill" id="progress"></div></div>
+ <div class="progress-head"><span id="savedLabel">Rp0 terkumpul</span><span id="targetLabel">Target Rp3.500.000</span></div>
+</section>
+<section class="stats">
+ <div class="stat"><small>Total pemasukan</small><strong id="income">Rp0</strong></div>
+ <div class="stat"><small>Total pengeluaran</small><strong id="expense">Rp0</strong></div>
+ <div class="stat"><small>Sisa ke goal</small><strong id="left">Rp3.500.000</strong></div>
+</section>
+<div class="grid">
+ <section class="card"><h2>＋ Catat transaksi</h2>
+  <form id="form">
+   <div class="field"><label for="type">Jenis transaksi</label><select id="type"><option value="save">Masuk tabungan</option><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select></div>
+   <div class="field"><label for="amount">Nominal (Rp)</label><input id="amount" type="number" min="1" step="1" placeholder="Contoh: 6000" required></div>
+   <div class="field"><label for="note">Keterangan</label><input id="note" maxlength="60" placeholder="Contoh: Uang jajan"></div>
+   <button class="btn primary" type="submit">Simpan transaksi</button>
+  </form>
+ </section>
+ <section class="card"><h2>🎯 Custom goal</h2>
+  <div class="field"><label for="goalName">Nama goal</label><input id="goalName" maxlength="35" placeholder="Contoh: Laptop, HP, Sepeda"></div>
+  <div class="field"><label for="target">Target nominal (Rp)</label><input id="target" type="number" min="1" step="1" placeholder="Contoh: 3500000"></div>
+  <button class="btn secondary" id="saveGoal" type="button">Simpan goal</button>
+  <div class="muted" style="font-size:11px;margin-top:10px">Nama dan nominal goal bisa kamu ubah kapan saja. Catatan transaksi tetap tersimpan.</div>
+ </section>
+</div>
+<section class="card history"><h2>▤ Riwayat transaksi</h2><div id="list" class="empty">Belum ada transaksi. Catat transaksi pertamamu!</div>
+ <div class="actions"><button class="btn secondary" id="export" type="button">Backup data</button><button class="btn secondary" id="importBtn" type="button">Import backup</button><input class="hidden" id="importFile" type="file" accept="application/json"><button class="btn danger" id="clear" type="button">Hapus semua transaksi</button></div>
+</section>
+<div class="foot">Data tersimpan otomatis di browser perangkat ini · My Money Tracker</div>
+</main>
+<script>
+'use strict';
+const STORAGE_KEY='moneyTrackerLaptop_v1';
+const DEFAULT_DATA={goalName:'Laptop',target:3500000,transactions:[]};
+const $=id=>document.getElementById(id);
+function loadData(){
+ try{
+  const stored=JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if(!stored||typeof stored!=='object')return {...DEFAULT_DATA};
+  return {goalName:typeof stored.goalName==='string'?stored.goalName:'Laptop',target:Number(stored.target)>0?Number(stored.target):3500000,transactions:Array.isArray(stored.transactions)?stored.transactions:[]};
+ }catch{return {...DEFAULT_DATA};}
+}
+let data=loadData();
+function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(data));}
+function money(value){return 'Rp'+Math.max(0,Number(value)||0).toLocaleString('id-ID');}
+function totals(){
+ let income=0,expense=0,saved=0;
+ for(const transaction of data.transactions){
+  const amount=Number(transaction.amount)||0;
+  if(transaction.type==='income')income+=amount;
+  else if(transaction.type==='expense')expense+=amount;
+  else saved+=amount;
+ }
+ return {income,expense,saved,balance:Math.max(0,saved+income-expense)};
+}
+function render(){
+ const total=totals(),target=Math.max(1,Number(data.target)||1),percent=Math.min(100,total.balance/target*100);
+ $('goalTitle').textContent=data.goalName||'My goal';
+ $('balance').textContent=money(total.balance);
+ $('remaining').textContent=total.balance>=target?'Goal tercapai! Mantap! 🎉':'Kurang '+money(target-total.balance)+' lagi';
+ $('percent').textContent=percent.toFixed(1)+'%';
+ $('progress').style.width=percent+'%';
+ $('savedLabel').textContent=money(total.balance)+' terkumpul';
+ $('targetLabel').textContent='Target '+money(target);
+ $('income').textContent=money(total.income);
+ $('expense').textContent=money(total.expense);
+ $('left').textContent=money(Math.max(0,target-total.balance));
+ $('goalName').value=data.goalName||'';
+ $('target').value=target;
+ const list=$('list');
+ if(!data.transactions.length){list.className='empty';list.textContent='Belum ada transaksi. Catat transaksi pertamamu!';return;}
+ list.className='';list.replaceChildren();
+ [...data.transactions].reverse().forEach(transaction=>{
+  const row=document.createElement('div'),left=document.createElement('div'),title=document.createElement('div'),sub=document.createElement('div'),right=document.createElement('div'),amount=document.createElement('div'),del=document.createElement('button');
+  row.className='item';title.className='item-title';sub.className='item-sub';right.style.textAlign='right';
+  title.textContent=transaction.note||({save:'Masuk tabungan',income:'Pemasukan',expense:'Pengeluaran'}[transaction.type]||'Transaksi');
+  const date=new Date(transaction.date);sub.textContent=Number.isNaN(date.getTime())?'Tanggal tidak tersedia':date.toLocaleString('id-ID');
+  left.append(title,sub);amount.className='amount '+(transaction.type==='expense'?'minus':'plus');amount.textContent=(transaction.type==='expense'?'-':'+')+money(transaction.amount);
+  del.className='btn danger';del.type='button';del.textContent='Hapus';del.style.padding='5px 9px';del.style.marginTop='5px';
+  del.addEventListener('click',()=>{if(confirm('Hapus transaksi ini?')){data.transactions=data.transactions.filter(item=>item.id!==transaction.id);persist();render();}});
+  right.append(amount,del);row.append(left,right);list.append(row);
+ });
+}
+$('form').addEventListener('submit',event=>{
+ event.preventDefault();
+ const amount=Number($('amount').value);
+ if(!Number.isSafeInteger(amount)||amount<=0){alert('Masukkan nominal lebih dari 0.');return;}
+ data.transactions.push({id:Date.now()+Math.random(),type:$('type').value,amount,note:$('note').value.trim(),date:new Date().toISOString()});
+ persist();render();$('amount').value='';$('note').value='';
+});
+$('saveGoal').addEventListener('click',()=>{
+ const name=$('goalName').value.trim(),target=Number($('target').value);
+ if(!name){alert('Isi nama goal dulu, ya.');return;}
+ if(!Number.isSafeInteger(target)||target<=0){alert('Target harus berupa angka lebih dari 0.');return;}
+ data.goalName=name;data.target=target;persist();render();alert('Goal berhasil diperbarui!');
+});
+$('clear').addEventListener('click',()=>{
+ if(confirm('Hapus semua transaksi? Sebaiknya backup data dulu.')){data.transactions=[];persist();render();}
+});
+$('export').addEventListener('click',()=>{
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download='my-money-tracker-backup.json';link.click();URL.revokeObjectURL(url);
+});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async event=>{
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ try{
+  const imported=JSON.parse(await file.text());
+  if(!Array.isArray(imported.transactions)||!Number.isSafeInteger(Number(imported.target))||Number(imported.target)<=0)throw new Error('invalid');
+  const cleanTransactions=imported.transactions.filter(item=>item&&Number.isFinite(Number(item.amount))&&Number(item.amount)>0&&['save','income','expense'].includes(item.type));
+  if(confirm('Import backup akan mengganti data saat ini. Lanjutkan?')){
+   data={goalName:typeof imported.goalName==='string'&&imported.goalName.trim()?imported.goalName.trim():'My goal',target:Number(imported.target),transactions:cleanTransactions};
+   persist();render();alert('Backup berhasil diimpor.');
+  }
+ }catch{alert('File backup tidak valid.');}
+ event.target.value='';
+});
+render();
+</script>
+</body>
+</html>
